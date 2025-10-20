@@ -1,0 +1,462 @@
+# ===============================================
+# GPAY MINOR - COMPREHENSIVE .GITIGNORE
+# ===============================================
+
+# ===============================================
+# JAVA COMPILED FILES
+# ===============================================
+*.class
+*.jar
+*.war
+*.nar
+*.ear
+*.zip
+*.tar.gz
+*.rar
+
+# Log files
+*.log
+
+# BlueJ files
+*.ctxt
+
+# Mobile Tools for Java (J2ME)
+.mtj.tmp/
+
+# Virtual machine crash logs
+hs_err_pid*
+replay_pid*
+
+# ===============================================
+# MAVEN SPECIFIC
+# ===============================================
+target/
+!.mvn/wrapper/maven-wrapper.jar
+!**/src/main/**/target/
+!**/src/test/**/target/
+.mvn/timing.properties
+.mvn/wrapper/maven-wrapper.properties
+
+# ===============================================
+# CRITICAL SECURITY - ENVIRONMENT VARIABLES
+# ===============================================
+.env
+.env.local
+.env.development
+.env.test
+.env.production
+.env.staging
+.env.*
+*.env
+.environment
+environment.properties
+
+# Configuration files with credentials
+application-local.properties
+application-dev.properties
+application-test.properties
+application-staging.properties
+application-prod.properties
+application-production.properties
+
+# Backup configuration files
+*.properties.backup
+*.properties.bak
+application.properties.old
+
+# ===============================================
+# DATABASE FILES
+# ===============================================
+# H2 Database Files
+/data/
+*.db
+*.mv.db
+*.trace.db
+*.lock.db
+
+# Database Backups
+*.sql
+*.dump
+backup/
+backups/
+
+# Database logs
+derby.log
+
+# ===============================================
+# APPLICATION DATA & UPLOADS
+# ===============================================
+# Upload directories
+uploads/
+/uploads/
+temp/
+/temp/
+tmp/
+/tmp/
+
+# Log files and directories
+logs/
+/logs/
+*.log
+*.log.*
+
+# Application generated files
+reports/
+exports/
+cache/
+
+# ===============================================
+# IDE FILES
+# ===============================================
+
+# IntelliJ IDEA
+.idea/
+*.iws
+*.iml
+*.ipr
+out/
+.idea_modules/
+
+# Eclipse
+.metadata
+.classpath
+.project
+.settings/
+.workspace
+.recommenders
+.apt_generated
+.apt_generated_test
+.factorypath
+.buildpath
+.target
+.springBeans
+.sts4-cache
+bin/
+
+# NetBeans
+/nbproject/private/
+/nbbuild/
+/dist/
+/nbdist/
+/.nb-gradle/
+/build/
+!**/src/main/**/build/
+!**/src/test/**/build/
+
+# VS Code
+.vscode/
+.history/
+*.code-workspace
+
+# Sublime Text
+*.sublime-project
+*.sublime-workspace
+
+# Vim
+*.swp
+*.swo
+*~
+.viminfo
+
+# Emacs
+*~
+\#*\#
+/.emacs.desktop
+/.emacs.desktop.lock
+*.elc
+auto-save-list
+tramp
+.\#*
+
+# ===============================================
+# OPERATING SYSTEM FILES
+# ===============================================
+
+# Windows
+Thumbs.db
+Thumbs.db:encryptable
+ehthumbs.db
+ehthumbs_vista.db
+*.stackdump
+[Dd]esktop.ini
+$RECYCLE.BIN/
+*.cab
+*.msi
+*.msix
+*.msm
+*.msp
+*.lnk
+
+# macOS
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+.fseventsd
+.DocumentRevisions-V100
+.TemporaryItems
+.Spotlight-V100
+.VolumeIcon.icns
+.com.apple.timemachine.donotpresent
+.AppleDouble
+.LSOverride
+
+# Linux
+*~
+.directory
+.Trash-*
+.nfs*
+
+# ===============================================
+# TESTING
+# ===============================================
+# Test results
+/test-results/
+/coverage/
+*.coverage
+*.coveragexml
+test-output/
+.nyc_output/
+coverage.out
+
+# JUnit
+TEST-*.xml
+junit.xml
+
+# Surefire
+surefire-reports/
+failsafe-reports/
+
+# ===============================================
+# DOCKER & DEPLOYMENT
+# ===============================================
+# Docker
+.dockerignore
+docker-compose.override.yml
+docker-compose.local.yml
+docker-compose.*.local.yml
+.docker/
+Dockerfile.local
+
+# Deployment
+deploy/
+deployment/
+k8s-local/
+.kubernetes/
+
+# ===============================================
+# BUILD TOOLS & ARTIFACTS
+# ===============================================
+# Gradle
+.gradle/
+gradle-app.setting
+!gradle-wrapper.jar
+!gradle-wrapper.properties
+.gradletasknamecache
+
+# SBT
+.cache
+.history
+.lib/
+dist/
+lib_managed/
+src_managed/
+project/boot/
+project/plugins/project/
+
+# ===============================================
+# SECURITY & KEYS
+# ===============================================
+# SSL Certificates
+*.pem
+*.key
+*.crt
+*.cert
+*.p12
+*.jks
+*.keystore
+keystore
+truststore
+
+# SSH Keys
+id_rsa
+id_rsa.pub
+id_dsa
+id_dsa.pub
+id_ecdsa
+id_ecdsa.pub
+id_ed25519
+id_ed25519.pub
+
+# GPG Keys
+*.gpg
+*.asc
+secring.*
+pubring.*
+
+# API Keys and Secrets
+secrets/
+.secrets/
+api-keys.txt
+credentials.json
+service-account.json
+
+# ===============================================
+# TEMPORARY FILES
+# ===============================================
+# General temporary files
+*.tmp
+*.temp
+*.bak
+*.backup
+*.swp
+*.save
+*~
+
+# Package managers
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# ===============================================
+# DOCUMENTATION
+# ===============================================
+# Generated documentation
+/docs/build/
+/docs/site/
+/_site/
+/.jekyll-cache/
+.sass-cache/
+
+# ===============================================
+# MONITORING & PROFILING
+# ===============================================
+# JProfiler
+*.jmx
+
+# Memory dumps
+*.hprof
+*.heap
+*.dump
+
+# Performance logs
+gc.log*
+*.gc
+
+# ===============================================
+# MISCELLANEOUS
+# ===============================================
+# Dependency directories
+lib/
+libs/
+
+# Distribution / packaging
+.Python
+build/
+develop-eggs/
+downloads/
+eggs/
+.eggs/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# Unit test / coverage reports
+htmlcov/
+.tox/
+.coverage
+.coverage.*
+.cache
+nosetests.xml
+coverage.xml
+*.cover
+.hypothesis/
+.pytest_cache/
+
+# Translations
+*.mo
+*.pot
+
+# Django stuff:
+local_settings.py
+db.sqlite3
+
+# Flask stuff:
+instance/
+.webassets-cache
+
+# Scrapy stuff:
+.scrapy
+
+# Sphinx documentation
+docs/_build/
+
+# PyBuilder
+target/
+
+# Jupyter Notebook
+.ipynb_checkpoints
+
+# IPython
+profile_default/
+ipython_config.py
+
+# pyenv
+.python-version
+
+# celery beat schedule file
+celerybeat-schedule
+
+# SageMath parsed files
+*.sage.py
+
+# Environments
+.venv
+env/
+venv/
+ENV/
+env.bak/
+venv.bak/
+
+# mypy
+.mypy_cache/
+.dmypy.json
+dmypy.json
+
+# ===============================================
+# PROJECT SPECIFIC
+# ===============================================
+# GPay Minor specific ignores
+/gpayminor-data/
+/wallet-uploads/
+/family-reports/
+transaction-exports/
+user-avatars/
+
+# Configuration backups
+config-backup/
+settings-backup/
+
+# Development databases
+dev.db
+test.db
+local.db
+
+# Email templates (if generated)
+email-templates/generated/
+
+# QR codes (if generated)
+qr-codes/
+payment-qr/
+
+# ===============================================
+# END OF .GITIGNORE
+# ===============================================

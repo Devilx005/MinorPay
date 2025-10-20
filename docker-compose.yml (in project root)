@@ -1,0 +1,25 @@
+version: '3.8'
+
+services:
+  # PostgreSQL Database for Development
+  postgres:
+    image: postgres:15-alpine        # ← Lightweight PostgreSQL
+    container_name: gpayminor-postgres
+    environment:
+      POSTGRES_DB: gpayminor         # ← Database name
+      POSTGRES_USER: gpayminor_user  # ← Database user
+      POSTGRES_PASSWORD: secure_password_123  # ← Database password
+    ports:
+      - "5432:5432"                  # ← Map container port to your machine
+    volumes:
+      - postgres_data:/var/lib/postgresql/data  # ← Data persistence
+    restart: unless-stopped          # ← Auto-restart if crashes
+    healthcheck:                     # ← Check if database is ready
+      test: ["CMD-SHELL", "pg_isready -U gpayminor_user -d gpayminor"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  postgres_data:                     # ← Named volume for data storage
+
