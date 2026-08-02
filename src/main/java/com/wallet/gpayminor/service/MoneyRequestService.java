@@ -34,11 +34,14 @@ public class MoneyRequestService {
         User parent = userRepository.findById(parentId)
                 .orElseThrow(() -> new IllegalArgumentException("Parent not found"));
 
-        // ✅ Validate roles (String vs Enum name)
-        if (!child.getRole().equals(Role.CHILD.name())) {
+        // ✅ FIXED: User.getRole() returns the Role enum, not a String.
+        // The previous code compared it against Role.CHILD.name() (a String),
+        // which meant .equals() was always false and every legitimate
+        // request was rejected. Compare enum-to-enum instead.
+        if (child.getRole() != Role.CHILD) {
             throw new IllegalArgumentException("Provided childId does not belong to a CHILD user.");
         }
-        if (!parent.getRole().equals(Role.PARENT.name())) {
+        if (parent.getRole() != Role.PARENT) {
             throw new IllegalArgumentException("Provided parentId does not belong to a PARENT user.");
         }
 

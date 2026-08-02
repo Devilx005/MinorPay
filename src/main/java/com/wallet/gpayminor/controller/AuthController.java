@@ -16,6 +16,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize; // ✅ FIXED: Added for admin-only debug endpoints
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.*;
 
@@ -521,28 +522,31 @@ public class AuthController {
 
             User parent = userOpt.get();
 
-            // Calculate real analytics from database
-            List<User> allChildren = userRepository.findByRole(Role.CHILD);
+            // ✅ Enforce path parentId matches the authenticated parent — prevents IDOR
+            if (!parent.getId().equals(parentId)) {
+                return ResponseEntity.status(403).body(Map.of("error", "Access denied"));
+            }
 
-            // Calculate total transferred (sum of all children's balances)
+            // ✅ Only THIS parent's linked children — uses your existing findByParent
+            List<User> allChildren = userRepository.findByParent(parent);
+
             double totalTransferred = allChildren.stream()
                     .mapToDouble(child -> child.getBalance().doubleValue())
                     .sum();
 
             int totalChildren = allChildren.size();
 
-            // Get all transactions for month spending calculation
-            List<Transaction> allTransactions = transactionRepository.findAll();
+            // ✅ Only transactions belonging to this parent's children
+            List<Transaction> allTransactions = transactionRepository.findByUserIn(allChildren);
+
             LocalDateTime monthStart = LocalDateTime.now().minusMonths(1);
 
-            // Calculate this month spending (all DEBIT transactions in the last month)
             double thisMonthSpending = allTransactions.stream()
                     .filter(txn -> txn.getTimestamp().isAfter(monthStart))
                     .filter(txn -> txn.getType() == TransactionType.DEBIT)
                     .mapToDouble(Transaction::getAmount)
                     .sum();
 
-            // Find top spending child (child with highest balance = received most money)
             String topSpendingChild = "No Data";
             if (!allChildren.isEmpty()) {
                 topSpendingChild = allChildren.stream()
@@ -551,8 +555,7 @@ public class AuthController {
                         .orElse("No Data");
             }
 
-            // Calculate savings rate
-            int savingsRate = 75; // Default reasonable rate
+            int savingsRate = 75;
             if (totalTransferred > 0) {
                 savingsRate = (int) Math.max(0, ((totalTransferred - thisMonthSpending) / totalTransferred * 100));
             }
@@ -562,9 +565,8 @@ public class AuthController {
             analytics.put("totalChildren", totalChildren);
             analytics.put("thisMonthSpending", (int) thisMonthSpending);
             analytics.put("topSpendingChild", topSpendingChild);
-            analytics.put("savingsRate", Math.min(savingsRate, 100)); // Cap at 100%
+            analytics.put("savingsRate", Math.min(savingsRate, 100));
 
-            System.out.println("✅ Parent analytics calculated: " + analytics);
             return ResponseEntity.ok(analytics);
 
         } catch (Exception e) {
@@ -652,107 +654,10 @@ public class AuthController {
         }
     }
 
-    // ✅ NEW: Parent Notifications Endpoint
-    @GetMapping("/parent/notifications/{parentId}")
-    public ResponseEntity<?> getParentNotifications(@PathVariable Long parentId, HttpServletRequest request) {
-        try {
-            String token = extractTokenFromRequest(request);
-            if (token == null) {
-                return ResponseEntity.status(401).body(Map.of("error", "No token provided"));
-            }
-
-            String username = jwtService.extractUsername(token);
-            Optional<User> userOpt = userRepository.findByUsername(username);
-
-            if (userOpt.isEmpty() || !userOpt.get().getRole().equals(Role.PARENT)) {
-                return ResponseEntity.status(403).body(Map.of("error", "Access denied"));
-            }
-
-            User parent = userOpt.get();
-
-            // Get children count for notifications
-            List<User> children = userRepository.findByRole(Role.CHILD);
-            int childrenCount = children.size();
-
-            // Create parent notifications with numeric IDs
-            List<Map<String, Object>> notifications = new ArrayList<>();
-            String now = LocalDateTime.now().toString();
-            long baseId = parentId * 1000; // Create unique numeric base
-
-            notifications.add(Map.of(
-                    "id", baseId + 1,
-                    "message", "🎉 Welcome to GPay Minor Parent Dashboard! Your account is ready.",
-                    "timestamp", now,
-                    "read", false,
-                    "action", (Object) null
-            ));
-
-            notifications.add(Map.of(
-                    "id", baseId + 2,
-                    "message", childrenCount == 0
-                            ? "🔗 No children linked yet. Use the 'Link Child Account' section."
-                            : String.format("👶 You have %d child%s linked and ready to manage.",
-                            childrenCount, childrenCount > 1 ? "ren" : ""),
-                    "timestamp", now,
-                    "read", false,
-                    "action", (Object) null
-            ));
-
-            notifications.add(Map.of(
-                    "id", baseId + 3,
-                    "message", "✅ All systems operational. Your family's finances are secure.",
-                    "timestamp", now,
-                    "read", false,
-                    "action", (Object) null
-            ));
-
-            System.out.println("✅ Parent notifications fetched: " + notifications.size() + " items");
-            return ResponseEntity.ok(notifications);
-
-        } catch (Exception e) {
-            e.printStackTrace();
-            return ResponseEntity.status(500).body(Map.of(
-                    "error", "Failed to fetch parent notifications",
-                    "message", e.getMessage()
-            ));
-        }
-    }
-
-    // ✅ NEW: Mark Parent Notification as Read
-    @PostMapping("/notifications/mark-read/{notificationId}")
-    public ResponseEntity<?> markNotificationAsRead(@PathVariable Long notificationId, HttpServletRequest request) {
-        try {
-            String token = extractTokenFromRequest(request);
-            if (token == null) {
-                return ResponseEntity.status(401).body(Map.of("error", "No token provided"));
-            }
-
-            String username = jwtService.extractUsername(token);
-            Optional<User> userOpt = userRepository.findByUsername(username);
-
-            if (userOpt.isEmpty()) {
-                return ResponseEntity.status(403).body(Map.of("error", "Access denied"));
-            }
-
-            // Mark notification as read (implement your storage logic here if needed)
-            System.out.println("✅ Notification " + notificationId + " marked as read for user: " + username);
-
-            return ResponseEntity.ok(Map.of(
-                    "message", "Notification marked as read successfully",
-                    "notificationId", notificationId,
-                    "username", username
-            ));
-
-        } catch (Exception e) {
-            e.printStackTrace();
-            return ResponseEntity.status(500).body(Map.of(
-                    "error", "Failed to mark notification as read",
-                    "message", e.getMessage()
-            ));
-        }
-    }
-
     // ✅ NEW: Email Test Endpoint (for debugging email issues)
+    // ✅ FIXED: now ADMIN-only. Was previously unauthenticated and let anyone
+    // trigger an email send to a hardcoded personal address with no limits.
+    @PreAuthorize("hasRole('ADMIN')")
     @GetMapping("/test-email")
     public ResponseEntity<?> testEmail() {
         try {
@@ -796,7 +701,11 @@ public class AuthController {
         }
     }
 
-    // ✅ NEW: Debug email logs endpoint - NO AUTHENTICATION REQUIRED
+    // ✅ NEW: Debug email logs endpoint
+    // ✅ FIXED: now ADMIN-only. Was previously unauthenticated ("NO AUTHENTICATION
+    // REQUIRED") and exposed recipient emails, subjects, and error details from
+    // every email the app has ever sent to anyone who hit the URL.
+    @PreAuthorize("hasRole('ADMIN')")
     @GetMapping("/debug-email-logs")
     public ResponseEntity<?> debugEmailLogs() {
         try {

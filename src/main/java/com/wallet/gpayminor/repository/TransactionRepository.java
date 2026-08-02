@@ -51,4 +51,8 @@ public interface TransactionRepository extends JpaRepository<Transaction, Long> 
 
     @Query("SELECT t FROM Transaction t WHERE t.sender = :sender AND t.type = :type ORDER BY t.timestamp DESC")
     List<Transaction> findBySenderAndType(@Param("sender") User sender, @Param("type") TransactionType type);
+
+    // ✅ FIX: Added missing method used by AuthController.getParentAnalytics()
+    @Query("SELECT DISTINCT t FROM Transaction t WHERE t.sender IN :users OR t.receiver IN :users ORDER BY t.timestamp DESC")
+    List<Transaction> findByUserIn(@Param("users") List<User> users);
 }

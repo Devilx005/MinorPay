@@ -5,6 +5,8 @@ import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
@@ -18,6 +20,8 @@ import java.util.Collections;
 
 @Component
 public class JwtAuthFilter extends OncePerRequestFilter {
+
+    private static final Logger logger = LoggerFactory.getLogger(JwtAuthFilter.class);
 
     private final JwtService jwtService;
     private final CustomUserDetailsService userDetailsService;
@@ -34,66 +38,42 @@ public class JwtAuthFilter extends OncePerRequestFilter {
                                     FilterChain filterChain)
             throws ServletException, IOException {
 
-        String path = request.getServletPath();
-        System.out.println("🔐 JwtAuthFilter processing: " + path);
-
-        // ✅ CRITICAL: Debug the Authorization header
         final String authHeader = request.getHeader("Authorization");
-        System.out.println("🔑 Authorization header: " +
-                (authHeader != null ? authHeader.substring(0, Math.min(50, authHeader.length())) + "..." : "null"));
 
+        // SECURITY FIX: no longer logs any portion of the Authorization
+        // header or token contents — even truncated, that's sensitive.
         if (authHeader == null || !authHeader.startsWith("Bearer ")) {
-            System.out.println("❌ No valid Authorization header found - skipping authentication");
             filterChain.doFilter(request, response);
             return;
         }
 
         final String token = authHeader.substring(7);
-        System.out.println("🔍 JWT token extracted, length: " + token.length());
 
         try {
             String username = jwtService.extractUsername(token);
             String role = jwtService.extractRole(token);
 
-            System.out.println("👤 Extracted username: " + username);
-            System.out.println("🎭 Extracted role: " + role);
-
             if (username != null && SecurityContextHolder.getContext().getAuthentication() == null) {
-                System.out.println("🔍 Validating token for user: " + username);
-
                 if (jwtService.isTokenValid(token)) {
-                    System.out.println("✅ Token is valid for user: " + username);
-
                     SimpleGrantedAuthority authority = new SimpleGrantedAuthority("ROLE_" + role);
                     UsernamePasswordAuthenticationToken authToken =
                             new UsernamePasswordAuthenticationToken(username, null, Collections.singletonList(authority));
 
                     authToken.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
                     SecurityContextHolder.getContext().setAuthentication(authToken);
-
-                    System.out.println("✅ Successfully authenticated: " + username + " with role: ROLE_" + role);
                 } else {
-                    System.out.println("❌ Token is invalid for user: " + username);
+                    logger.debug("Rejected invalid JWT for user: {}", username);
                 }
-            } else if (username == null) {
-                System.out.println("❌ No username extracted from token");
-            } else {
-                System.out.println("ℹ️ User already authenticated in SecurityContext");
             }
 
         } catch (JwtException e) {
-            System.out.println("❌ JWT Exception: " + e.getMessage());
-            e.printStackTrace();
-
-            // ✅ FIXED: Don't return 401 immediately, let Spring Security handle it
-            System.out.println("🔄 Continuing filter chain despite JWT exception");
-
+            // Don't 401 here — let downstream Spring Security authorization
+            // rules handle the unauthenticated request and respond correctly.
+            logger.debug("JWT processing failed: {}", e.getMessage());
         } catch (Exception e) {
-            System.out.println("❌ Unexpected error processing JWT: " + e.getMessage());
-            e.printStackTrace();
+            logger.warn("Unexpected error processing JWT", e);
         }
 
-        System.out.println("🔄 Continuing filter chain for: " + path);
         filterChain.doFilter(request, response);
     }
 
@@ -101,16 +81,20 @@ public class JwtAuthFilter extends OncePerRequestFilter {
     protected boolean shouldNotFilter(HttpServletRequest request) throws ServletException {
         String path = request.getServletPath();
 
-        boolean skip = path.startsWith("/api/auth") ||
-                path.startsWith("/api/debug") ||
+        // SECURITY FIX: previously skipped the entire "/api/auth" and
+        // "/api/debug" subtrees. Now only the specific public auth endpoints
+        // are skipped, so any future endpoint added under /api/auth/** is
+        // authenticated by default instead of silently public.
+        return path.equals("/api/auth/register") ||
+                path.equals("/api/auth/login") ||
+                path.equals("/api/auth/refresh") ||
+                path.equals("/api/auth/forgot-password") ||
+                path.equals("/api/auth/test") ||
                 path.equals("/error") ||
                 path.startsWith("/swagger-ui") ||
                 path.startsWith("/v3/api-docs") ||
                 path.equals("/favicon.ico") ||
                 path.startsWith("/actuator") ||
                 path.startsWith("/h2-console");
-
-        System.out.println("📛 JWT Filter skip check for: " + path + " → " + skip);
-        return skip;
     }
 }
