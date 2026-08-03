@@ -61,6 +61,16 @@ public class SecurityConfig {
                         ).permitAll()
                         .requestMatchers("/api/public/**").permitAll()
 
+                        // Actuator health check + API docs — needed for uptime monitoring and Swagger UI
+                        .requestMatchers(
+                                "/actuator/health",
+                                "/actuator/info",
+                                "/swagger-ui/**",
+                                "/swagger-ui.html",
+                                "/api-docs/**",
+                                "/v3/api-docs/**"
+                        ).permitAll()
+
                         // H2 console / debug tooling — DEV ONLY.
                         // SECURITY FIX: previously included "/api/debug/**" as permitAll,
                         // which exposed an unauthenticated email-log dump. That endpoint
