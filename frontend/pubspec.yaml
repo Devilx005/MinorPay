@@ -1,0 +1,47 @@
+name: minor_pay
+description: "Flutter frontend for G-Pay wallet application with Spring Boot backend integration"
+publish_to: 'none' # Private package, not published to pub.dev
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.9.2
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  # Cupertino icons for iOS style icons
+  cupertino_icons: ^1.0.8
+
+  # HTTP client for API integration
+  http: ^1.5.0
+
+  # Shared preferences for local storage (token etc.)
+  shared_preferences: ^2.2.15
+
+  # State management (Provider is simple & popular)
+  provider: ^6.0.5
+
+  # Desktop window control package - downgraded for compatibility
+  bitsdojo_window: ^0.1.6
+
+  # Network info package for local IP detection
+  network_info_plus: ^4.0.1
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
+
+  # Uncomment and add assets or fonts as needed
+  # assets:
+  #   - assets/images/
+  # fonts:
+  #   - family: YourFont
+  #     fonts:
+  #       - asset: fonts/YourFont-Regular.ttf
+  #       - asset: fonts/YourFont-Bold.ttf
+  #         weight: 700
